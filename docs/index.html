@@ -94,6 +94,26 @@
   <section class="section">
     <div class="container is-max-desktop">
       <h2 class="title is-3">Interactive Demo</h2>
+      <div class="content">
+        <p>
+          This demo extends the collision in Figure 2 (left) of our paper: we plot the contact force as each robot
+          tracks a reference into a human at rest. <b>Rigid</b> has no spring, <b>SEA</b> (a series elastic
+          actuator) places one in the transmission, and <b>Wrapped</b> wraps one around the robot. Where the spring
+          sits matters: the SEA lowers the first peak but rebounds and strikes again, while the wrap &mdash; in
+          series with the human's tissue &mdash; makes the force grow more slowly and peak lower.
+        </p>
+        <p><b>Things to try:</b></p>
+        <ul>
+          <li>The mark on "Wrap thickness" is the minimum from Section 5.1: a thinner wrap of this stiffness
+            bottoms out (i.e., fully compresses). Drag the slider well below the mark, and the human feels the
+            rigid robot.</li>
+          <li>Lower "Wrap stiffness": a softer wrap lowers the peak force, but must be thicker. The mark moves
+            right: keep the thickness above it.</li>
+          <li>For Figure 2 (right), uncheck "The human is constrained in place" and check "never" under
+            "Reference stops". Then drag "Proportional gain": the peak of Wrapped stays below Rigid's at every
+            gain.</li>
+        </ul>
+      </div>
       <form class="cd" id="cd-form" autocomplete="off">
         <div class="cd-main">
           <div class="cd-plot">
@@ -126,7 +146,7 @@
         <div class="cd-side">
           <div class="cd-group">
             <h3>Human</h3>
-            <label class="cd-check"><input type="checkbox" id="cd-fixed" checked><span>The human is fixed in place</span></label>
+            <label class="cd-check"><input type="checkbox" id="cd-fixed" checked><span>The human is constrained in place</span></label>
             <div class="cd-row" data-slider="m_H"></div>
             <div class="cd-row" data-slider="k_H"></div>
           </div>
@@ -147,17 +167,10 @@
             <div class="cd-row has-check" data-slider="reaction">
               <label class="cd-check"><input type="checkbox" id="cd-never">never</label>
             </div>
-            <p class="cd-small">All robots share <i>k<sub>p</sub></i>. Rigid and Wrapped share <i>k<sub>d</sub></i>; the SEA uses proportional control.</p>
+            <p class="cd-small">All robots share <i>k<sub>p</sub></i>. Rigid and Wrapped share <i>k<sub>d</sub></i>; the SEA uses proportional control, since a derivative gain can result in instability. The reference stops after contact: otherwise the controller keeps pushing on the human.</p>
           </div>
           <button type="button" class="cd-reset" id="cd-reset">Reset to the paper's values</button>
         </div>
-
-        <p class="cd-caption">
-          Contact force when each robot tracks a reference at speed <i>v</i> and strikes a human at rest. With a wrap
-          the force grows more slowly and peaks lower, unless the wrap is too thin and bottoms out (open circle). The
-          mark on the thickness slider is the minimum thickness from our analysis, which ignores the controller. The
-          starting values are those of the paper.
-        </p>
       </form>
     </div>
   </section>

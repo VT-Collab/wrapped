@@ -37,7 +37,7 @@
     v:        { label: 'Speed at contact <i>v</i>', unit: 'm/s', paper: 1, min: 0.1, max: 2, step: 0.05, digits: 2 },
     k_p:      { label: 'Proportional gain <i>k<sub>p</sub></i>', unit: 'N/mm', paper: 5, values: decades(0.5, 50) },
     k_d:      { label: 'Derivative gain <i>k<sub>d</sub></i>', unit: 'N·s/m', paper: 311, min: 0, max: 3000, step: 1, digits: 0 },
-    reaction: { label: 'Reference stops after', unit: 'ms', paper: 20, min: 0, max: 50, step: 1, digits: 0 }
+    reaction: { label: 'Reference stops', unit: 'ms after contact', paper: 20, min: 0, max: 50, step: 1, digits: 0 }
   };
 
   const $ = id => document.getElementById('cd-' + id);
@@ -89,7 +89,7 @@
     for (const key in SLIDERS) {
       const s = SLIDERS[key], value = key === 'k_d' ? p.k_d : read(key);
       let text = (s.values ? value : value.toFixed(s.digits)) + ' ' + s.unit;
-      if ($(key).disabled) text = key === 'm_H' ? 'fixed' : 'never';
+      if ($(key).disabled) text = key === 'm_H' ? 'constrained' : 'never';
       $(key + '-out').textContent = text;
       $(key).setAttribute('aria-valuetext', text);
     }
@@ -121,14 +121,14 @@
       icon = 'note';
       text = 'Without a wrap, Wrapped is the same robot as Rigid.';
     } else if (thin && bottoms_out) {
-      text = `<b>Thinner than the minimum.</b> The wrap bottoms out after ${t} (open circle), and the human ` +
+      text = `<b>Thinner than the minimum:</b> the wrap bottoms out after ${t} (open circle), and the human ` +
              'then feels the rigid robot.';
     } else if (bottoms_out) {
-      text = `<b>The wrap bottoms out</b> after ${t} (open circle). It is thicker than the minimum, but the ` +
-             'minimum ignores the controller, which keeps pushing.';
+      text = `<b>Thicker than the minimum,</b> but the wrap bottoms out after ${t} (open circle): the ` +
+             'minimum assumes that the controller is off, and here it keeps pushing.';
     } else if (thin) {
       text = 'Thinner than the minimum, but the wrap does not bottom out in the time window: the minimum ' +
-             'ignores the controller and damping.';
+             'assumes that the controller is off.';
     } else {
       text = 'Thick enough: the wrap does not bottom out in the time window.';
     }
@@ -233,15 +233,18 @@
   function showNote() {
     const notes = [];
     if (p.k_p >= p.k_S) {
-      notes.push('With <i>k<sub>p</sub></i> ≥ <i>k<sub>S</sub></i> the SEA is unstable in free space' +
+      notes.push('A spring in the transmission bounds the gains: with <i>k<sub>p</sub></i> ≥ ' +
+                 '<i>k<sub>S</sub></i> the SEA is unstable in free space' +
                  (axes.sea_off ? ', and its force leaves the plot.' : '.'));
     } else if (axes.sea_off) {
       notes.push('The force of the SEA leaves the plot.');
     }
     if ($('fixed').checked && $('never').checked) {
-      notes.push('The reference never stops, so the controller keeps pushing on the fixed human.');
+      notes.push('The reference never stops, so the controller keeps pushing on the constrained human.');
     } else if (C.ROBOTS.some(robot => res[robot].t_peak === res[robot].t.at(-1))) {
-      notes.push('The force is still rising at the end of the plot.');
+      const rising = C.ROBOTS.filter(robot => res[robot].t_peak === res[robot].t.at(-1))
+        .map(robot => robot === 'sea' ? 'the SEA' : NAME[robot]);
+      notes.push(`The force of ${rising.join(' and ')} is still rising at the end of the time window.`);
     }
     $('note').innerHTML = notes.join(' ');
   }
