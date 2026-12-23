@@ -16,6 +16,8 @@ body { font-family: 'Noto Sans', sans-serif; }
 .publication-authors a:hover { text-decoration: underline; }
 .author-block { display: inline-block; white-space: nowrap; }
 .section { padding: 2.5rem 1.5rem; }
+/* at this width the abstract's last line is about four-fifths full */
+.abstract { max-width: 840px; margin: 0 auto; }
 
 @media (max-width: 768px) {
   .publication-title { font-size: 1.6rem; }
