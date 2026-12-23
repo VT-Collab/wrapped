@@ -13,10 +13,7 @@
 
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
   <link rel="stylesheet" href="./static/css/wrapped.css">
-
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
 </head>
 
 <body>
@@ -47,13 +44,11 @@
                 <!-- Paper and arXiv buttons: uncomment and fill in when available.
                 <span class="link-block">
                   <a href="./static/resources/wrapped.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
                     <span>Paper</span>
                   </a>
                 </span>
                 <span class="link-block">
                   <a href="" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fas fa-file-alt"></i></span>
                     <span>arXiv</span>
                   </a>
                 </span>
@@ -99,11 +94,76 @@
   <section class="section">
     <div class="container is-max-desktop">
       <h2 class="title is-3">Interactive Demo</h2>
-      <div class="figure" id="demo">
-        <!-- Interactive demo goes here. -->
-      </div>
+      <form class="cd" id="cd-form" autocomplete="off">
+        <div class="cd-main">
+          <div class="cd-plot">
+            <div class="cd-legend">
+            <span class="cd-legend-title" id="cd-legend-title">Peak force</span>
+            <span class="cd-key"><svg viewBox="0 0 22 8" aria-hidden="true"><line y1="4" x2="22" y2="4" stroke="#333333" stroke-width="2.5"/></svg>Rigid<output id="cd-force-rigid"></output></span>
+            <span class="cd-key"><svg viewBox="0 0 22 8" aria-hidden="true"><line y1="4" x2="22" y2="4" stroke="#8b6fae" stroke-width="2.5"/></svg>SEA<output id="cd-force-sea"></output></span>
+            <span class="cd-key"><svg viewBox="0 0 22 8" aria-hidden="true"><line y1="4" x2="22" y2="4" stroke="#ff9900" stroke-width="2.5"/></svg>Wrapped<output id="cd-force-wrapped"></output></span>
+            </div>
+            <svg class="cd-svg" id="cd-svg" role="img"></svg>
+          </div>
+          <p class="cd-note" id="cd-note" aria-live="polite"></p>
+          <div class="cd-group">
+            <h3>Wrap</h3>
+            <div class="cd-thick" id="cd-thick">
+              <div class="cd-row"><label for="cd-d">Wrap thickness <i>d</i></label><output for="cd-d" id="cd-d-out"></output></div>
+              <div class="cd-track" id="cd-track">
+                <div class="cd-bar"><div class="cd-thin" id="cd-thin"></div></div>
+                <div class="cd-min-tick" id="cd-min-tick"></div>
+                <div class="cd-min-label" id="cd-min-label"></div>
+                <input type="range" id="cd-d" min="0" max="50" step="0.5" value="25" aria-describedby="cd-status">
+              </div>
+              <div class="cd-scale" aria-hidden="true"><span>0</span><span class="cd-too-thin" id="cd-too-thin">too thin</span><span>50 mm</span></div>
+              <p class="cd-status" id="cd-status" aria-live="polite"></p>
+            </div>
+            <div class="cd-row" data-slider="k_W"></div>
+          </div>
+        </div>
+
+        <div class="cd-side">
+          <div class="cd-group">
+            <h3>Human</h3>
+            <label class="cd-check"><input type="checkbox" id="cd-fixed" checked><span>The human is fixed in place</span></label>
+            <div class="cd-row" data-slider="m_H"></div>
+            <div class="cd-row" data-slider="k_H"></div>
+          </div>
+          <div class="cd-group">
+            <h3>Robot</h3>
+            <div class="cd-row" data-slider="m_A"></div>
+            <div class="cd-row" data-slider="m_L"></div>
+            <div class="cd-row" data-slider="b"></div>
+            <div class="cd-row" data-slider="k_S"></div>
+            <div class="cd-row" data-slider="v"></div>
+          </div>
+          <div class="cd-group">
+            <h3>Controller</h3>
+            <div class="cd-row" data-slider="k_p"></div>
+            <div class="cd-row has-check" data-slider="k_d">
+              <label class="cd-check"><input type="checkbox" id="cd-critical" checked>critical damping</label>
+            </div>
+            <div class="cd-row has-check" data-slider="reaction">
+              <label class="cd-check"><input type="checkbox" id="cd-never">never</label>
+            </div>
+            <p class="cd-small">All robots share <i>k<sub>p</sub></i>. Rigid and Wrapped share <i>k<sub>d</sub></i>; the SEA uses proportional control.</p>
+          </div>
+          <button type="button" class="cd-reset" id="cd-reset">Reset to the paper's values</button>
+        </div>
+
+        <p class="cd-caption">
+          Contact force when each robot tracks a reference at speed <i>v</i> and strikes a human at rest. With a wrap
+          the force grows more slowly and peaks lower, unless the wrap is too thin and bottoms out (open circle). The
+          mark on the thickness slider is the minimum thickness from our analysis, which ignores the controller. The
+          starting values are those of the paper.
+        </p>
+      </form>
     </div>
   </section>
+
+  <script src="./static/js/collision.js"></script>
+  <script src="./static/js/demo.js"></script>
 
 </body>
 
